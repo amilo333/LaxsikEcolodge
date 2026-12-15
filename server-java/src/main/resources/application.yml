@@ -1,0 +1,14 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: laxsik-ecolodge-server
+  mongodb:
+    uri: ${MONGO_URI:mongodb://localhost:27017/laxsik-ecolodge}
+  jackson:
+    default-property-inclusion: non_null
+
+laxsik:
+  client-url: ${CLIENT_URL:http://localhost:3000}
+  booking-hold-minutes: ${BOOKING_HOLD_MINUTES:15}

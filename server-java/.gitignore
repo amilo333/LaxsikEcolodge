@@ -1,0 +1,8 @@
+target/
+.m2/
+.idea/
+.vscode/
+*.iml
+.env
+.env.local
+application-local.yml
