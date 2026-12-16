@@ -9,6 +9,14 @@ Backend Spring Boot này đang được chuyển dần từ `../server` (Express
 - `GET /api/rooms/available`
 - `GET /api/rooms/{id}`
 
+Không có endpoint tìm kiếm riêng. Các API trả về danh sách nhận luôn tham số
+`search` cùng với các tham số lọc và phân trang:
+
+```text
+GET /api/rooms?search=mountain&page=1&limit=10
+GET /api/rooms/available?checkInDate=2027-01-10&checkOutDate=2027-01-12&search=mountain&page=1&limit=10
+```
+
 Các endpoint ghi dữ liệu phòng và xác thực vẫn do backend Node.js xử lý cho đến giai đoạn tiếp theo.
 
 ## Chạy local

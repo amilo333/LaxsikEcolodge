@@ -48,17 +48,13 @@ public class RoomService {
     }
 
     public PaginatedResponse<List<Room>> findAll(Map<String, String> params) {
-        int page = positiveInteger(params.get("page"), 1);
-        int limit = Math.min(positiveInteger(params.get("limit"), 10), 100);
-        Criteria criteria = roomFilterBuilder.combine(
-                roomFilterBuilder.build(params),
-                roomFilterBuilder.search(params.get("search"))
-        );
+        PageOptions options = parsePageOptions(params);
+        Criteria criteria = roomFilterBuilder.buildListCriteria(params);
 
         Query query = query(criteria)
                 .with(Sort.by(Sort.Direction.DESC, "createdAt"))
-                .skip((long) (page - 1) * limit)
-                .limit(limit);
+                .skip(options.offset())
+                .limit(options.limit());
         List<Room> rooms = mongoTemplate.find(query, Room.class);
         long total = mongoTemplate.count(query(criteria), Room.class);
 
@@ -66,7 +62,7 @@ public class RoomService {
                 true,
                 "Rooms fetched successfully",
                 rooms,
-                pagination(page, limit, total)
+                pagination(options.page(), options.limit(), total)
         );
     }
 
@@ -118,7 +114,7 @@ public class RoomService {
 
         Criteria roomCriteria = roomFilterBuilder.combine(
                 Criteria.where("status").is("available"),
-                roomFilterBuilder.build(params)
+                roomFilterBuilder.buildListCriteria(params)
         );
         List<Room> rooms = mongoTemplate.find(
                 query(roomCriteria).with(Sort.by(Sort.Direction.ASC, "price")),
@@ -156,17 +152,16 @@ public class RoomService {
             );
         }
 
-        int page = positiveInteger(params.get("page"), 1);
-        int limit = Math.min(positiveInteger(params.get("limit"), 10), 100);
+        PageOptions options = parsePageOptions(params);
         int total = availableRooms.size();
-        int start = Math.min((page - 1) * limit, total);
-        int end = Math.min(start + limit, total);
+        int start = (int) Math.min(options.offset(), total);
+        int end = Math.min(start + options.limit(), total);
 
         return new AvailableRoomsResponse(
                 true,
                 "Get available rooms successfully",
                 availableRooms.subList(start, end),
-                pagination(page, limit, total)
+                pagination(options.page(), options.limit(), total)
         );
     }
 
@@ -283,6 +278,12 @@ public class RoomService {
         }
     }
 
+    private PageOptions parsePageOptions(Map<String, String> params) {
+        int page = positiveInteger(params.get("page"), 1);
+        int limit = Math.min(positiveInteger(params.get("limit"), 10), 100);
+        return new PageOptions(page, limit);
+    }
+
     private Pagination pagination(int page, int limit, long total) {
         int totalPages = Math.max(1, (int) Math.ceil((double) total / limit));
         return new Pagination(page, limit, total, totalPages);
@@ -296,5 +297,12 @@ public class RoomService {
 
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    private record PageOptions(int page, int limit) {
+
+        private long offset() {
+            return (long) (page - 1) * limit;
+        }
     }
 }

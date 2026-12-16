@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class RoomFilterBuilderTest {
@@ -16,9 +17,18 @@ public class RoomFilterBuilderTest {
     public static void main(String[] args) {
         RoomFilterBuilderTest test = new RoomFilterBuilderTest();
         test.acceptsSupportedRoomFilters();
+        test.acceptsSearchInsideListFilters();
         test.rejectsAnInvertedRange();
         test.rejectsFractionalCapacity();
         System.out.println("RoomFilterBuilder tests passed");
+    }
+
+    @Test
+    void acceptsSearchInsideListFilters() {
+        assertFalse(builder.buildListCriteria(Map.of(
+                "search", "mountain view",
+                "minCapacity", "2"
+        )).getCriteriaObject().isEmpty());
     }
 
     @Test

@@ -12,6 +12,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class RoomFilterBuilder {
 
+    public Criteria buildListCriteria(Map<String, String> params) {
+        return combine(
+                build(params),
+                search(params.get("search"))
+        );
+    }
+
     public Criteria build(Map<String, String> params) {
         Double minPrice = optionalNumber(params.get("minPrice"), "room price range", 0, false);
         Double maxPrice = optionalNumber(params.get("maxPrice"), "room price range", 0, false);
